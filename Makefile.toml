@@ -9,7 +9,7 @@ args = ["fmt", "--all"]
 [tasks.leptos-format]
 install_crate = "leptosfmt"
 command = "leptosfmt"
-args = ["app"]
+args = ["src"]
 
 [tasks.format]
 dependencies = [

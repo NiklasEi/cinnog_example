@@ -13,7 +13,7 @@ Cinnog is a static site generator using [Leptos] with Bevy ECS as a data layer.
 
 [Bevy ECS] is used in an attempt to add a data layer to Leptos as a static site generator. The idea is similar to what Gatsby does with GraphQL using a Bevy ECS World as an in-memory database. The API of Bevy ECS is very nice to work with as a user. It removes any need of an extra syntax for data queries.
 
-[Cinnog] is quite minimal at the moment and very experimental. In `generator`, a new data layer is constructed and filled with example data from markdown and `ron` files.
+[Cinnog] is quite minimal at the moment and very experimental. In `src/main.rs`, a new data layer is constructed and filled with example data from markdown and `ron` files.
 
 When all data is loaded and processed, Cinnog can build a given Leptos app and will supply the data layer in a context. Inside components, you can run [Systems][bevy_systems] against the data layer (think GraphQL query in Gatsby) and use [Resources][bevy_resources].
 

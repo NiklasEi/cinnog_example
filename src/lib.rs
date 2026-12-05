@@ -29,3 +29,10 @@ pub fn shell(options: LeptosOptions, page: AnyView) -> impl IntoView {
 
 #[derive(Resource, Clone)]
 pub struct SiteName(pub String);
+
+#[cfg(feature = "hydrate")]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn hydrate() {
+    console_error_panic_hook::set_once();
+    leptos::mount::hydrate_islands();
+}

@@ -1,13 +1,13 @@
-use app::data::{Person, Post, PostMeta, Profile};
-use app::pages::blog::Blog;
-use app::pages::blog_post::BlogPost;
-use app::pages::home_page::HomePage;
-use app::pages::not_found::NotFound;
-use app::pages::person::PersonPage;
-use app::{SiteName, shell};
 use bevy_app::{App, AppExit};
 use bevy_ecs::prelude::*;
 use cinnog::prelude::*;
+use cinnog_example::data::{Person, Post, PostMeta, Profile};
+use cinnog_example::pages::blog::Blog;
+use cinnog_example::pages::blog_post::BlogPost;
+use cinnog_example::pages::home_page::HomePage;
+use cinnog_example::pages::not_found::NotFound;
+use cinnog_example::pages::person::PersonPage;
+use cinnog_example::{SiteName, shell};
 
 fn main() -> AppExit {
     let mut app = App::new();

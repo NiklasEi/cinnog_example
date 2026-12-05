@@ -1,9 +1,18 @@
-[workspace]
-resolver = "2"
-members = ["app", "frontend", "generator"]
+[package]
+name = "cinnog_example"
+version = "0.1.0"
+edition = "2024"
 
-[workspace.dependencies]
-# cinnog = { version = "0.7.0", features = ["ron", "markdown"] }
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "cinnog_example"
+path = "src/main.rs"
+required-features = ["ssr"]
+
+[dependencies]
+# cinnog = { version = "0.7.0", features = ["leptos"] }
 cinnog = { path = "../cinnog", features = ["leptos"] }
 
 leptos = { version = "0.8", features = ["nightly", "islands"] }
@@ -11,14 +20,26 @@ leptos_meta = { version = "0.8" }
 # leptos = { path = "../leptos/leptos", features = ["nightly", "islands"] }
 # leptos_meta = { path = "../leptos/meta" }
 
-# Must match LEPTOS_WASM_BINDGEN_VERSION in Makefile.toml
-wasm-bindgen = "=0.2.130"
-console_error_panic_hook = "0.1"
-
-bevy_ecs = { version = "0.20" }
-bevy_app = { version = "0.20" }
-
+bevy_ecs = "0.20"
+bevy_app = { version = "0.20", optional = true }
 serde = { version = "1", features = ["derive"] }
+
+# Must match LEPTOS_WASM_BINDGEN_VERSION in Makefile.toml
+wasm-bindgen = { version = "=0.2.130", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+
+[features]
+hydrate = ["leptos/hydrate", "dep:wasm-bindgen", "dep:console_error_panic_hook"]
+ssr = [
+    "leptos/ssr",
+    "leptos_meta/ssr",
+    "cinnog/leptos-ssr",
+    "cinnog/markdown",
+    "cinnog/ron",
+    "dep:bevy_app",
+]
+# Serve the site and rebuild it on changes
+development = []
 
 # Defines a size-optimized profile for the WASM bundle in release mode
 [profile.wasm-release]
@@ -28,14 +49,8 @@ lto = true
 codegen-units = 1
 panic = "abort"
 
-[[workspace.metadata.leptos]]
-name = "cinnog_example"
-
-# the package in the workspace that contains the generator binary (binary crate)
-bin-package = "generator"
-
-# the package in the workspace that contains the frontend wasm binary (library crate)
-lib-package = "frontend"
+[package.metadata.leptos]
+output-name = "cinnog_example"
 
 # The site root folder is where cargo-leptos generate all output. WARNING: all content of this folder will be erased on a rebuild. Use it in your generator setup.
 site-root = "dist"
@@ -65,7 +80,7 @@ browserquery = "defaults"
 # The features to use when compiling the bin target
 #
 # Optional. Can be over-ridden with the command line parameter --bin-features
-bin-features = []
+bin-features = ["ssr"]
 
 # If the --no-default-features flag should be used when compiling the bin target
 #
@@ -75,7 +90,7 @@ bin-default-features = false
 # The features to use when compiling the lib target
 #
 # Optional. Can be over-ridden with the command line parameter --lib-features
-lib-features = []
+lib-features = ["hydrate"]
 
 # If the --no-default-features flag should be used when compiling the lib target
 #
