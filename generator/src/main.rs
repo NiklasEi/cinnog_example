@@ -1,67 +1,76 @@
-use app::pages::blog_post::{BlogYear, DraftPost, Post, PostTitle, TestFontMatter};
-use app::pages::home_page::{Age, PersonName};
+use app::data::{Person, Post, PostMeta, Profile};
+use app::pages::blog::Blog;
+use app::pages::blog_post::BlogPost;
+use app::pages::home_page::HomePage;
+use app::pages::not_found::NotFound;
+use app::pages::person::PersonPage;
 use app::{SiteName, shell};
-use bevy_ecs::system::EntityCommands;
-use cinnog::generator::Generator;
-use cinnog::loaders::markdown::{ConvertMarkdownToHtml, MarkdownDataLayer};
-use cinnog::loaders::ron::RonDataLayer;
-use cinnog::{Ingest, default_bundle_from_path};
-use leptos::serde;
-use regex::Regex;
-use std::io;
-use std::path::Path;
+use bevy_app::{App, AppExit};
+use bevy_ecs::prelude::*;
+use cinnog::prelude::*;
 
-#[tokio::main]
-async fn main() -> io::Result<()> {
-    Generator::new()
-        .insert_resource(SiteName("Bevy ECS + Leptos = 💕".to_owned()))
-        .add_markdown_directory::<PostFrontMatter>("blog")
-        .add_ron_directory::<PersonData>("people")
-        .add_plugins(ConvertMarkdownToHtml)
-        .build(shell)
-        .await
-}
-
-#[derive(serde::Deserialize)]
-struct PersonData {
-    name: String,
-    age: u8,
-}
-
-impl Ingest for PersonData {
-    fn ingest(self, commands: &mut EntityCommands) {
-        commands.insert((PersonName(self.name), Age(self.age)));
+fn main() -> AppExit {
+    let mut app = App::new();
+    app.insert_resource(SiteName("Bevy ECS + Leptos = 💕".to_owned()))
+        .add_plugins((
+            CinnogPlugin,
+            LeptosPlugin::new(shell),
+            FileSource::new("blog/**/*.md", Post),
+            FileSource::new("people/*.ron", Person),
+            MarkdownPlugin,
+            RonPlugin,
+            Extract::<PostMeta, With<Post>>::default(),
+            Extract::<Profile, With<Person>>::default(),
+        ))
+        .add_systems(Route, (route_pages, route_humans_txt))
+        .add_systems(Render, render_humans_txt);
+    if cfg!(feature = "development") {
+        app.add_plugins(ServePlugin);
     }
+    app.run()
 }
 
-#[derive(serde::Deserialize, Default)]
-#[serde(default)]
-pub struct PostFrontMatter {
-    pub test: String,
-    pub title: String,
-    pub draft: bool,
-}
-
-impl Ingest for PostFrontMatter {
-    fn ingest(self, commands: &mut EntityCommands) {
-        commands.insert((TestFontMatter(self.test), PostTitle(self.title)));
-        if self.draft {
-            commands.insert(DraftPost);
-        }
-    }
-
-    fn ingest_path(&self, commands: &mut EntityCommands, path: &Path) {
-        commands.insert(Post(
-            path.file_stem()
-                .expect("Path requires file name")
-                .to_string_lossy()
-                .to_string(),
+fn route_pages(
+    posts: Query<(Entity, &SourceFile), With<PostMeta>>,
+    people: Query<(Entity, &SourceFile), With<Profile>>,
+    mut commands: Commands,
+) {
+    commands.spawn((OutputPath::new("/"), LeptosPage::new(HomePage)));
+    commands.spawn((OutputPath::new("/404.html"), LeptosPage::new(NotFound)));
+    commands.spawn((OutputPath::new("/blog/"), LeptosPage::new(Blog)));
+    for (post, file) in &posts {
+        commands.entity(post).insert((
+            OutputPath::new(format!("/blog/{}/", file.stem())),
+            LeptosPage::new(BlogPost),
         ));
-        let reg = Regex::new(r"/blog/(<year>[0-9]+)/\.*").unwrap();
-        if let Some(caps) = reg.captures(&path.to_string_lossy()) {
-            let year = &caps["year"];
-            commands.insert(BlogYear(year.to_owned()));
-        };
-        commands.insert(default_bundle_from_path(path));
     }
+    for (person, file) in &people {
+        commands.entity(person).insert((
+            OutputPath::new(format!("/person/{}/", file.stem())),
+            LeptosPage::new(PersonPage),
+        ));
+    }
+}
+
+#[derive(Component)]
+struct HumansTxt;
+
+fn route_humans_txt(mut commands: Commands) {
+    commands.spawn((OutputPath::new("/humans.txt"), HumansTxt));
+}
+
+fn render_humans_txt(
+    humans_txt: Single<Entity, With<HumansTxt>>,
+    people: Query<&Profile>,
+    mut commands: Commands,
+) {
+    let mut people: Vec<_> = people.iter().collect();
+    people.sort_by_key(|person| &person.name);
+    let team: String = people
+        .iter()
+        .map(|person| format!("    {} ({})\n", person.name, person.age))
+        .collect();
+    commands
+        .entity(*humans_txt)
+        .insert(Contents::from(format!("/* TEAM */\n{team}")));
 }

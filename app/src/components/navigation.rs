@@ -1,7 +1,7 @@
 use crate::SiteName;
-use crate::pages::home_page::PersonName;
+use crate::data::Profile;
 use bevy_ecs::system::Query;
-use cinnog::{FileName, expect_resource, run_system};
+use cinnog::{OutputPath, expect_resource, run_system};
 use leptos::prelude::*;
 
 #[component]
@@ -13,14 +13,14 @@ pub fn Navigation() -> impl IntoView {
             <a href="/">{site_name}</a>
             <ul class="people-links">
                 <li>
-                    <a href="/blog.html">Blog</a>
+                    <a href="/blog/">Blog</a>
                 </li>
                 {persons
                     .into_iter()
-                    .map(|(id, person)| {
+                    .map(|(path, name)| {
                         view! {
                             <li>
-                                <a href=format!("/person/{}", id.0)>{person.0}</a>
+                                <a href=path>{name}</a>
                             </li>
                         }
                     })
@@ -30,9 +30,9 @@ pub fn Navigation() -> impl IntoView {
     }
 }
 
-fn get_people(people: Query<(&FileName, &PersonName)>) -> Vec<(FileName, PersonName)> {
+fn get_people(people: Query<(&OutputPath, &Profile)>) -> Vec<(String, String)> {
     people
         .iter()
-        .map(|(id, person)| (id.clone(), person.clone()))
+        .map(|(path, profile)| (path.to_string(), profile.name.clone()))
         .collect()
 }

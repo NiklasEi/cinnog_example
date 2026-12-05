@@ -1,42 +1,25 @@
 use crate::components::navigation::Navigation;
-use bevy_ecs::component::Component;
-use bevy_ecs::prelude::{In, Query};
-use cinnog::loaders::markdown::Html;
-use cinnog::run_system_with_input;
+use crate::data::PostMeta;
+use bevy_ecs::prelude::{Entity, In, Query};
+use cinnog::{Html, run_system_with_input, use_page};
 use leptos::prelude::*;
-use leptos_router::hooks::use_params_map;
-
-#[derive(Component, Clone)]
-pub struct TestFontMatter(pub String);
-
-#[derive(Component, Clone)]
-pub struct PostTitle(pub String);
-
-#[derive(Component, Clone)]
-pub struct DraftPost;
-
-#[derive(Component, Clone)]
-pub struct BlogYear(pub String);
-
-#[derive(Component, Clone, Default, Debug)]
-pub struct Post(pub String);
+use leptos_meta::Title;
 
 #[component]
 pub fn BlogPost() -> impl IntoView {
-    let params = use_params_map().get();
-    let current_post = params.get("post").unwrap();
-    let post = run_system_with_input(get_post, current_post);
+    let (title, html) = run_system_with_input(get_post, use_page());
 
     view! {
+        <Title text=title.clone() />
         <Navigation />
-        <div inner_html=post></div>
+        <h1>{title}</h1>
+        <div inner_html=html></div>
     }
 }
 
-fn get_post(In(post): In<String>, posts: Query<(&Html, &Post)>) -> String {
-    let (Html(html), _) = &posts
-        .iter()
-        .find(|(_, file_name)| file_name.0 == post)
-        .unwrap();
-    html.clone()
+fn get_post(In(page): In<Entity>, posts: Query<(&PostMeta, &Html)>) -> (String, String) {
+    let (meta, html) = posts
+        .get(page)
+        .expect("posts are routed with their metadata");
+    (meta.title.clone(), html.0.clone())
 }

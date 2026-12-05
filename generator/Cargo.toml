@@ -6,13 +6,11 @@ edition = "2024"
 [dependencies]
 app = { path = "../app", default-features = false, features = ["ssr"] }
 leptos = { workspace = true, features = [ "ssr" ]}
-cinnog = { workspace = true, features = ["generator"] }
+cinnog = { workspace = true, features = ["leptos-ssr", "markdown", "ron"] }
 bevy_ecs.workspace = true
+bevy_app.workspace = true
 
-serde.workspace = true
 
-tokio = { version = "1.54", features = ["full"] }
-regex = { version = "1.13", features = [] }
 
 [features]
-development = ["cinnog/development"]
+development = []

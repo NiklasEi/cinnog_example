@@ -1,8 +1,7 @@
 use crate::components::navigation::Navigation;
-use crate::pages::blog_post::{DraftPost, Post, PostTitle};
-use bevy_ecs::prelude::{Query, Without};
-use bevy_ecs::query::With;
-use cinnog::{FileName, run_system};
+use crate::data::{Post, PostMeta};
+use bevy_ecs::prelude::{Query, With};
+use cinnog::{OutputPath, run_system};
 use leptos::prelude::*;
 
 #[component]
@@ -16,10 +15,10 @@ pub fn Blog() -> impl IntoView {
         <ul class="people-links">
             {posts
                 .into_iter()
-                .map(|(title, file_name)| {
+                .map(|(title, path)| {
                     view! {
                         <li>
-                            <a href=format!("/blog/{}", file_name.0)>{title.0}</a>
+                            <a href=path>{title}</a>
                         </li>
                     }
                 })
@@ -28,11 +27,10 @@ pub fn Blog() -> impl IntoView {
     }
 }
 
-fn get_posts(
-    posts: Query<(&PostTitle, &FileName), (With<Post>, Without<DraftPost>)>,
-) -> Vec<(PostTitle, FileName)> {
+fn get_posts(posts: Query<(&PostMeta, &OutputPath), With<Post>>) -> Vec<(String, String)> {
     posts
         .iter()
-        .map(|(title, file_name)| (title.clone(), file_name.clone()))
+        .filter(|(meta, _)| !meta.draft)
+        .map(|(meta, path)| (meta.title.clone(), path.to_string()))
         .collect()
 }

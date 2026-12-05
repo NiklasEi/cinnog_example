@@ -1,4 +1,4 @@
-use crate::Navigation;
+use crate::components::navigation::Navigation;
 use leptos::prelude::*;
 
 #[component]

@@ -32,7 +32,7 @@ workspace = false
 install_crate = "cargo-leptos"
 install_crate_args = ["--version", "0.3.13"]
 command = "cargo"
-args = ["leptos", "watch", "--features", "development", "--hot-reload"]
+args = ["leptos", "watch", "--features", "development"]
 workspace = false
 
 [tasks.e2e]
