@@ -11,8 +11,8 @@ bevy_ecs.workspace = true
 
 serde.workspace = true
 
-tokio = { version = "1.43.0", features = ["full"] }
-regex = { version = "1.10.2", features = [] }
+tokio = { version = "1.54", features = ["full"] }
+regex = { version = "1.13", features = [] }
 
 [features]
 development = ["cinnog/development"]
