@@ -1,13 +1,16 @@
 use crate::components::navigation::Navigation;
-use crate::data::{Post, PostMeta};
-use bevy_ecs::prelude::{Query, With};
-use cinnog::{OutputPath, run_system};
+use chrono::NaiveDate;
 use leptos::prelude::*;
 
-#[component]
-pub fn Blog() -> impl IntoView {
-    let posts = run_system(get_posts);
+#[derive(Clone)]
+pub struct PostLink {
+    pub title: String,
+    pub date: NaiveDate,
+    pub path: String,
+}
 
+#[component]
+pub fn Blog(posts: Vec<PostLink>) -> impl IntoView {
     view! {
         <Navigation />
         <h1>"Blog posts:"</h1>
@@ -15,22 +18,18 @@ pub fn Blog() -> impl IntoView {
         <ul class="people-links">
             {posts
                 .into_iter()
-                .map(|(title, path)| {
+                .map(|post| {
                     view! {
                         <li>
-                            <a href=path>{title}</a>
+                            <a href=post.path>{post.title}</a>
+                            " "
+                            <time datetime=post.date.to_string()>
+                                {post.date.format("%B %-d, %Y").to_string()}
+                            </time>
                         </li>
                     }
                 })
                 .collect::<Vec<_>>()}
         </ul>
     }
-}
-
-fn get_posts(posts: Query<(&PostMeta, &OutputPath), With<Post>>) -> Vec<(String, String)> {
-    posts
-        .iter()
-        .filter(|(meta, _)| !meta.draft)
-        .map(|(meta, path)| (meta.title.clone(), path.to_string()))
-        .collect()
 }

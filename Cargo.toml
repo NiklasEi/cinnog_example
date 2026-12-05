@@ -23,6 +23,7 @@ leptos_meta = { version = "0.8" }
 bevy_ecs = "0.20"
 bevy_app = { version = "0.20", optional = true }
 serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["alloc", "serde"] }
 
 # Must match LEPTOS_WASM_BINDGEN_VERSION in Makefile.toml
 wasm-bindgen = { version = "=0.2.130", optional = true }

@@ -7,7 +7,12 @@ use leptos::prelude::*;
 #[component]
 pub fn Navigation() -> impl IntoView {
     let site_name = expect_resource::<SiteName>().0;
-    let persons = run_system(get_people);
+    let people = run_system(|people: Query<(&OutputPath, &Profile)>| {
+        people
+            .iter()
+            .map(|(path, profile)| (path.to_string(), profile.name.clone()))
+            .collect::<Vec<_>>()
+    });
     view! {
         <div class="nav">
             <a href="/">{site_name}</a>
@@ -15,7 +20,7 @@ pub fn Navigation() -> impl IntoView {
                 <li>
                     <a href="/blog/">Blog</a>
                 </li>
-                {persons
+                {people
                     .into_iter()
                     .map(|(path, name)| {
                         view! {
@@ -28,11 +33,4 @@ pub fn Navigation() -> impl IntoView {
             </ul>
         </div>
     }
-}
-
-fn get_people(people: Query<(&OutputPath, &Profile)>) -> Vec<(String, String)> {
-    people
-        .iter()
-        .map(|(path, profile)| (path.to_string(), profile.name.clone()))
-        .collect()
 }
