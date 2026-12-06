@@ -15,9 +15,9 @@ required-features = ["ssr"]
 # cinnog = { version = "0.7.0", features = ["leptos"] }
 cinnog = { path = "../cinnog", features = ["leptos"] }
 
-leptos = { version = "0.8", features = ["nightly", "islands"] }
+leptos = { version = "0.8", features = ["islands"] }
 leptos_meta = { version = "0.8" }
-# leptos = { path = "../leptos/leptos", features = ["nightly", "islands"] }
+# leptos = { path = "../leptos/leptos", features = ["islands"] }
 # leptos_meta = { path = "../leptos/meta" }
 
 bevy_ecs = "0.20"
